@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secret Diary</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: "Segoe UI", sans-serif;
+        background: linear-gradient(135deg, #ffd6e7, #fceaff);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+    }
+
+    .card {
+        background: white;
+        width: 90%;
+        max-width: 500px;
+        padding: 25px;
+        border-radius: 18px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+        text-align: center;
+        animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+        from {opacity: 0; transform: translateY(20px);}
+        to {opacity: 1; transform: translateY(0);}
+    }
+
+    h1 {
+        color: #ff4d88;
+        margin-bottom: 15px;
+    }
+
+    input, textarea {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        font-size: 14px;
+        outline: none;
+    }
+
+    textarea {
+        height: 140px;
+        resize: none;
+    }
+
+    button {
+        width: 100%;
+        margin-top: 12px;
+        padding: 12px;
+        border: none;
+        border-radius: 12px;
+        background: #ff4d88;
+        color: white;
+        font-size: 15px;
+        cursor: pointer;
+        transition: 0.25s;
+    }
+
+    button:hover {
+        background: #e63b74;
+        transform: scale(1.02);
+    }
+
+    .entry {
+        background: #ffe3f1;
+        padding: 12px;
+        border-radius: 12px;
+        margin-top: 12px;
+        text-align: left;
+        font-size: 14px;
+    }
+
+    .date {
+        font-size: 12px;
+        color: #666;
+        margin-bottom: 6px;
+    }
+
+    .hidden {
+        display: none;
+    }
+</style>
+</head>
+
+<body>
+
+<!-- 🔒 PASSWORD SCREEN -->
+<div class="card" id="loginBox">
+    <h1>Enter Secret Password 💌</h1>
+    <input type="password" id="password" placeholder="Password...">
+    <button onclick="checkPassword()">Unlock Diary</button>
+</div>
+
+<!-- 📖 DIARY SCREEN -->
+<div class="card hidden" id="diaryBox">
+    <h1>My Secret Diary ✨</h1>
+
+    <textarea id="text" placeholder="Write your thoughts..."></textarea>
+    <button onclick="saveEntry()">Save Entry</button>
+
+    <div id="entries"></div>
+</div>
+
+<script>
+    const PASSWORD = "vedanti"; // 🔑 change this to any secret password
+
+    function checkPassword() {
+        const input = document.getElementById("password").value;
+
+        if (input === PASSWORD) {
+            document.getElementById("loginBox").classList.add("hidden");
+            document.getElementById("diaryBox").classList.remove("hidden");
+            showEntries();
+        } else {
+            alert("Wrong password 😭");
+        }
+    }
+
+    function saveEntry() {
+        const textBox = document.getElementById("text");
+        const text = textBox.value.trim();
+        if (!text) return;
+
+        const date = new Date().toLocaleString();
+        let entries = JSON.parse(localStorage.getItem("diaryEntries")) || [];
+
+        entries.unshift({ date, text });
+        localStorage.setItem("diaryEntries", JSON.stringify(entries));
+
+        textBox.value = "";
+        showEntries();
+    }
+
+    function showEntries() {
+        const entriesDiv = document.getElementById("entries");
+        const entries = JSON.parse(localStorage.getItem("diaryEntries")) || [];
+
+        entriesDiv.innerHTML = entries.map(e => `
+            <div class="entry">
+                <div class="date">${e.date}</div>
+                <div>${e.text.replace(/\\n/g, "<br>")}</div>
+            </div>
+        `).join("");
+    }
+</script>
+
+</body>
+</html>
